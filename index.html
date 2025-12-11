@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lirik dengan Video Background</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Caveat', cursive; }
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+    .animate-fadeIn { animation: fadeIn 1s ease-in-out; }
+    /* Video background full screen */
+    video.bg-video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      z-index: -1; /* di belakang konten */
+    }
+    @keyframes fadeInOut {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+.fade-in-out {
+  animation: fadeInOut 10s ease-in-out forwards;
+}
+  </style>
+</head>
+<body class="text-white min-h-screen flex flex-col items-center justify-center text-center">
+
+  <!-- Video Background -->
+  <video class="bg-video" autoplay muted loop>
+    <source src="/video/Romantic flower background petals falling video.mp4" type="video/mp4">
+    Browser kamu tidak mendukung video background.
+  </video>
+
+  <!-- Tombol Mulai -->
+  <button id="startBtn" class="mb-8 px-6 py-3 bg-pink-500 hover:bg-pink-600 rounded-lg font-semibold shadow-lg transition">
+    Mulai
+  </button>
+
+  <!-- Audio -->
+  <audio id="audio" src="/music/SnapTik.Net_7170564317178301723.mp3" preload="metadata"></audio>
+
+  <!-- Lirik aktif -->
+  <span id="currentLine" class="text-5xl opacity-0 transition duration-500"></span>
+
+  <script>
+    const lyricsData = [
+      { time: 5,  text: "Tahukah hati ini luluh" },
+      { time: 7, text: "Lihat wajahmu yang sendu" },
+      { time: 9, text: "Itu yang paling kau andalkan" },
+      { time: 14, text: "Kau menang menangkan hatiku" },
+      { time: 16, text: "Kau buatku tergila-gila" },
+      { time: 19, text: "Kau pintar buat aku rindu" },
+      { time: 21, text: "Kau buatku tergila-gila," },
+      { time: 23.5, text: "sayangku......" },
+      { time: 28.5, text: "Ini bukan yang pertama tapi ini paling menarik" }
+    ];
+
+    const audio = document.getElementById('audio');
+    const currentLineEl = document.getElementById('currentLine');
+    const startBtn = document.getElementById('startBtn');
+
+    let activeIndex = -1;
+
+    function updateLine(t) {
+      let idx = lyricsData.findIndex((l, i) => {
+        const next = lyricsData[i + 1]?.time ?? Infinity;
+        return t >= l.time && t < next;
+      });
+      if (idx === -1 && t >= lyricsData[lyricsData.length - 1].time) {
+        idx = lyricsData.length - 1;
+      }
+      if (idx !== activeIndex) {
+        activeIndex = idx;
+        if (activeIndex >= 0) {
+          currentLineEl.classList.remove('opacity-100','scale-105','text-pink-300');
+          currentLineEl.classList.add('opacity-0');
+          setTimeout(() => {
+            currentLineEl.textContent = lyricsData[activeIndex].text;
+            currentLineEl.classList.remove('opacity-0');
+            currentLineEl.classList.add('opacity-100','scale-105','text-pink-300','animate-fadeIn');
+          }, 200);
+        }
+      }
+    }
+    function updateLine(t) {
+  let idx = lyricsData.findIndex((l, i) => {
+    const next = lyricsData[i + 1]?.time ?? Infinity;
+    return t >= l.time && t < next;
+  });
+  if (idx === -1 && t >= lyricsData[lyricsData.length - 1].time) {
+    idx = lyricsData.length - 1;
+  }
+  if (idx !== activeIndex) {
+    activeIndex = idx;
+    if (activeIndex >= 0) {
+      currentLineEl.className = "text-5xl opacity-0 transition duration-500"; // reset
+      setTimeout(() => {
+        currentLineEl.textContent = lyricsData[activeIndex].text;
+        if (activeIndex === lyricsData.length - 1) {
+          // baris terakhir → fade in out
+          currentLineEl.classList.add("fade-in-out","text-pink-300");
+        } else {
+          // baris biasa → fade in
+          currentLineEl.classList.add("opacity-100","scale-105","text-pink-300","animate-fadeIn");
+        }
+      }, 200);
+    }
+  }
+}
+
+    startBtn.addEventListener('click', () => {
+      audio.play();
+      startBtn.classList.add('hidden');
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      updateLine(audio.currentTime);
+    });
+
+  </script>
+</body>
+</html>
